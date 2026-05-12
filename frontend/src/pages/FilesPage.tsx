@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Search, RefreshCw } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useFiles } from '../hooks/useFiles';
 import FileTable from '../components/FileTable';
 import Pagination from '../components/Pagination';
 
 export default function FilesPage() {
-  const { data, loading, page, search, setSearch, fetch, remove } = useFiles();
+  const { data, loading, search, setSearch, fetch, remove } = useFiles();
   const [searchInput, setSearchInput] = useState('');
 
   useEffect(() => {
@@ -22,22 +22,23 @@ export default function FilesPage() {
   const handlePage = (p: number) => fetch(p, search);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10 animate-slide-up">
+    <div className="max-w-6xl mx-auto px-4 py-10">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Files</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Files</h1>
+            <span className="text-xs text-green-500 font-medium flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse inline-block" />
+              Live
+            </span>
+          </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             {data ? `${data.totalElements} file${data.totalElements !== 1 ? 's' : ''}` : ''}
           </p>
         </div>
-        <button
-          onClick={() => fetch(page, search)}
-          disabled={loading}
-          className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
-          title="Refresh"
-        >
-          <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-        </button>
+        {loading && (
+          <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        )}
       </div>
 
       <form onSubmit={handleSearch} className="mb-4 flex gap-2">
@@ -60,11 +61,7 @@ export default function FilesPage() {
         {search && (
           <button
             type="button"
-            onClick={() => {
-              setSearchInput('');
-              setSearch('');
-              fetch(0, '');
-            }}
+            onClick={() => { setSearchInput(''); setSearch(''); fetch(0, ''); }}
             className="px-4 py-2 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 text-sm rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             Clear
@@ -72,22 +69,14 @@ export default function FilesPage() {
         )}
       </form>
 
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-        </div>
-      ) : (
-        <>
-          <FileTable files={data?.content ?? []} onDelete={remove} />
-          {data && (
-            <Pagination
-              page={data.page}
-              totalPages={data.totalPages}
-              totalElements={data.totalElements}
-              onPage={handlePage}
-            />
-          )}
-        </>
+      <FileTable files={data?.content ?? []} onDelete={remove} />
+      {data && (
+        <Pagination
+          page={data.page}
+          totalPages={data.totalPages}
+          totalElements={data.totalElements}
+          onPage={handlePage}
+        />
       )}
     </div>
   );
