@@ -6,7 +6,7 @@ import DropZone from '../components/DropZone';
 import UploadQueue from '../components/UploadQueue';
 import { uploadFiles } from '../api/files';
 import type { UploadingFile } from '../types';
-import { ALLOWED_TYPES, MAX_FILE_SIZE } from '../utils';
+import { MAX_FILE_SIZE } from '../utils';
 
 export default function UploadPage() {
   const [queue, setQueue] = useState<UploadingFile[]>([]);
@@ -15,12 +15,8 @@ export default function UploadPage() {
 
   const addFiles = useCallback((files: File[]) => {
     const valid = files.filter((f) => {
-      if (!ALLOWED_TYPES.includes(f.type)) {
-        toast.error(`${f.name}: file type not allowed`);
-        return false;
-      }
       if (f.size > MAX_FILE_SIZE) {
-        toast.error(`${f.name}: exceeds 50MB limit`);
+        toast.error(`${f.name}: exceeds 5GB limit`);
         return false;
       }
       return true;
