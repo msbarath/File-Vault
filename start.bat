@@ -1,31 +1,22 @@
 @echo off
-echo ========================================
-echo   File Upload System - Starting...
-echo ========================================
-echo.
+title File Upload System
 
-cd backend
-echo [1/2] Starting Backend Server (Port 8080)...
-start "Backend Server" cmd /k "node src/server.js"
-timeout /t 3 /nobreak >nul
+echo Installing backend dependencies...
+cd /d "%~dp0backend"
+call npm install
 
-cd ..\frontend
-echo [2/2] Starting Frontend Server (Port 5173)...
-start "Frontend Server" cmd /k "npm run dev"
+echo Starting Backend...
+start "Backend" cmd /k "npm start"
 
-echo.
-echo ========================================
-echo   Servers Started!
-echo ========================================
-echo.
-echo Backend:  http://localhost:8080
-echo Frontend: http://localhost:5173
-echo.
-echo Press any key to open the app in your browser...
-pause >nul
+echo Installing frontend dependencies...
+cd /d "%~dp0frontend"
+call npm install
 
-start http://localhost:5173
+echo Starting Frontend...
+start "Frontend" cmd /k "npm run dev"
 
-echo.
-echo To stop servers, close the terminal windows.
-echo.
+echo Waiting for frontend to be ready...
+timeout /t 10 /nobreak >nul
+
+echo Opening in Chrome...
+start chrome http://localhost:5173
