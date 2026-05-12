@@ -20,10 +20,22 @@ export const pool = new Pool(
 
 export async function initDatabase() {
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS folders (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      name TEXT NOT NULL UNIQUE,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      name TEXT NOT NULL,
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(name, user_id)
     );
   `);
 
@@ -37,13 +49,16 @@ export async function initDatabase() {
       upload_time TIMESTAMPTZ NOT NULL,
       file_path TEXT NOT NULL,
       checksum TEXT,
-      folder_id UUID REFERENCES folders(id) ON DELETE SET NULL
+      folder_id UUID REFERENCES folders(id) ON DELETE SET NULL,
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
     );
   `);
 
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_upload_time ON file_metadata(upload_time DESC);`);
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_original_name ON file_metadata(original_name);`);
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_folder_id ON file_metadata(folder_id);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS idx_file_user_id ON file_metadata(user_id);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS idx_folder_user_id ON folders(user_id);`);
 
   console.log('✓ PostgreSQL connected and tables ready');
 }
