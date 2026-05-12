@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useDropzone, type FileRejection } from 'react-dropzone';
 import { UploadCloud } from 'lucide-react';
-import { ALLOWED_TYPES, MAX_FILE_SIZE } from '../utils';
+import { MAX_FILE_SIZE } from '../utils';
 import toast from 'react-hot-toast';
 
 interface Props {
@@ -22,7 +22,7 @@ export default function DropZone({ onFiles, disabled }: Props) {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: Object.fromEntries(ALLOWED_TYPES.map((t) => [t, []])),
+    // No accept restriction — all file types allowed
     maxSize: MAX_FILE_SIZE,
     disabled,
     multiple: true,
@@ -48,7 +48,7 @@ export default function DropZone({ onFiles, disabled }: Props) {
         or <span className="text-blue-500 font-medium">browse</span> to choose files
       </p>
       <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
-        Images, PDF, Word, Excel, Text · Max 50MB per file
+        All file types supported — Images, Videos, Audio, Documents, Archives & more · Max 5GB per file
       </p>
     </div>
   );
